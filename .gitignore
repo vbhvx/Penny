@@ -34,3 +34,8 @@ next-env.d.ts
 .vscode
 .idea
 
+.vercel
+.env*
+
+# taste-skill workspace
+.taste-skill/

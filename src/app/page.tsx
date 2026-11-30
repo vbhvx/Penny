@@ -6,7 +6,7 @@ export default async function HomePage() {
   if (session && session.userId) {
     redirect("/dashboard");
   } else {
-    redirect("/login");
+    redirect("/landing/index.html");
   }
 }
 
