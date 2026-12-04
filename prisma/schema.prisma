@@ -107,6 +107,7 @@ model User {
   locale           String   @default("en-US")
   timezone         String   @default("UTC")
   isDemo           Boolean  @default(false)
+  onboardedAt      DateTime?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

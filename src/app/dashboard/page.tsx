@@ -18,6 +18,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ResponsiveContainer,
   BarChart,
@@ -30,6 +31,12 @@ import {
 
 function DashboardContent() {
   const { user } = useAuth();
+  const router = useRouter();
+
+  // New accounts finish setup once before the dashboard.
+  useEffect(() => {
+    if (user && user.onboardedAt === null && !user.isDemo) router.replace("/onboarding");
+  }, [user, router]);
   const [summary, setSummary] = useState<any>(null);
   const [trends, setTrends] = useState<any[]>([]);
   const [budgets, setBudgets] = useState<any[]>([]);

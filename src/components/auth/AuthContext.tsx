@@ -11,6 +11,14 @@ export interface UserProfile {
   locale?: string;
   timezone?: string;
   isDemo: boolean;
+  onboardedAt?: string | null;
+}
+
+export interface ProfileUpdate {
+  name?: string;
+  defaultCurrency?: string;
+  timezone?: string;
+  onboarded?: boolean;
 }
 
 interface AuthContextType {
@@ -20,6 +28,7 @@ interface AuthContextType {
   loginAsDemo: () => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateProfile: (update: ProfileUpdate) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -74,6 +83,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await login("demo@penny.finance", "DemoUser123!", true);
   };
 
+  const updateProfile = async (update: ProfileUpdate) => {
+    const res = await fetch("/api/v1/auth/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(update),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error?.message || "Could not save your profile");
+    setUser(json.data.user);
+  };
+
   const logout = async () => {
     await fetch("/api/v1/auth/logout", { method: "POST" });
     setUser(null);
@@ -89,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginAsDemo,
         logout,
         refreshUser,
+        updateProfile,
       }}
     >
       {children}

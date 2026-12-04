@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/components/auth/AuthContext";
 import { AppShell } from "@/components/layout/AppShell";
+import Link from "next/link";
 import {
   Search,
   Filter,
@@ -328,9 +329,12 @@ function TransactionsContent() {
 
                     {/* Description */}
                     <td className="py-3 px-4 max-w-xs">
-                      <div className="font-semibold text-slate-900 truncate">
+                      <Link
+                        href={`/transactions/${tx.id}`}
+                        className="block font-semibold text-slate-900 truncate hover:underline"
+                      >
                         {tx.merchant || tx.description}
-                      </div>
+                      </Link>
                       {tx.merchant && (
                         <div className="text-[11px] text-slate-400 truncate">{tx.description}</div>
                       )}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/components/auth/AuthContext";
+import { useToast } from "@/components/ui/Toast";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   Settings,
@@ -18,7 +19,31 @@ import {
 } from "lucide-react";
 
 function SettingsContent() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
+  const toast = useToast();
+  const [profileName, setProfileName] = useState("");
+  const [profileCurrency, setProfileCurrency] = useState("USD");
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setProfileName(user.name);
+      setProfileCurrency(user.defaultCurrency);
+    }
+  }, [user]);
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSaving(true);
+    try {
+      await updateProfile({ name: profileName.trim(), defaultCurrency: profileCurrency });
+      toast.success("Profile saved.");
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setProfileSaving(false);
+    }
+  };
   const [accounts, setAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [newAccModal, setNewAccModal] = useState(false);
@@ -73,9 +98,13 @@ function SettingsContent() {
           initialBalance: "",
         });
         fetchAccounts();
+        toast.success("Account added.");
+      } else {
+        toast.error("Could not add the account.");
       }
     } catch (err) {
       console.error(err);
+      toast.error("Could not add the account.");
     }
   };
 
@@ -121,6 +150,49 @@ function SettingsContent() {
           Manage financial accounts, reporting currency preferences, export your data, and audit privacy controls
         </p>
       </div>
+
+      {/* Profile Section */}
+      <form onSubmit={saveProfile} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h3 className="font-bold text-base text-slate-900">Profile</h3>
+          <p className="text-xs text-slate-500">{user?.email}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+          <label className="block space-y-1">
+            <span className="font-semibold text-slate-700">Display name</span>
+            <input
+              value={profileName}
+              onChange={(e) => setProfileName(e.target.value)}
+              maxLength={100}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="font-semibold text-slate-700">Reporting currency</span>
+            <select
+              value={profileCurrency}
+              onChange={(e) => setProfileCurrency(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900"
+            >
+              {["USD", "EUR", "GBP", "INR", "CAD", "AUD", "JPY"].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button
+          type="submit"
+          disabled={
+            user?.isDemo ||
+            profileSaving ||
+            !profileName.trim() ||
+            (profileName.trim() === user?.name && profileCurrency === user?.defaultCurrency)
+          }
+          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          {profileSaving ? "Saving..." : "Save profile"}
+        </button>
+      </form>
 
       {/* Financial Accounts Section */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">

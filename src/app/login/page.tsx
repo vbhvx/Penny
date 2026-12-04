@@ -61,7 +61,7 @@ function LoginFormContent() {
         </div>
         <h2 className="text-3xl font-extrabold text-white tracking-tight">Penny</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Unified Personal Expense Intelligence MVP
+          Unified Personal Expense Intelligence
         </p>
       </div>
 
